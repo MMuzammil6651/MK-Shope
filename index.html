@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MK-Shope</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,Segoe UI,sans-serif}
+body{background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;padding:20px}
+h1{text-align:center;color:#fff;margin:25px 0}
+
+/* SLIDER */
+.slider{max-width:1200px;margin:0 auto 35px;border-radius:25px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.slides{position:relative;height:380px}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1s ease}
+.slide.active{opacity:1}
+.slide img{width:100%;height:100%;object-fit:cover}
+.caption{position:absolute;bottom:30px;left:30px;background:rgba(0,0,0,.6);color:#fff;padding:18px 25px;border-radius:15px}
+.caption h2{margin-bottom:6px}
+
+/* STORE */
+#store{max-width:1200px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:25px}
+.card{background:#fff;border-radius:20px;padding:15px;cursor:pointer;box-shadow:0 15px 35px rgba(0,0,0,.25);transition:.3s}
+.card:hover{transform:translateY(-6px)}
+.card img{width:100%;height:160px;object-fit:cover;border-radius:14px}
+.price{color:#764ba2;font-weight:700}
+
+/* PRODUCT PAGE */
+#productPage{display:none;max-width:900px;margin:40px auto;background:#fff;padding:25px;border-radius:22px}
+.gallery{display:flex;gap:15px;margin:20px 0}
+#mainImg{width:60%;height:280px;object-fit:cover;border-radius:15px}
+.thumbs{width:40%;display:flex;flex-direction:column;gap:10px}
+.thumbs img{height:80px;object-fit:cover;border-radius:10px;cursor:pointer;border:2px solid #ccc}
+.thumbs img:hover{border-color:#764ba2}
+
+/* BUTTON */
+button{width:100%;padding:12px;border:none;border-radius:12px;font-weight:600;color:#fff;cursor:pointer;background:linear-gradient(135deg,#667eea,#764ba2);margin-top:12px}
+.back{background:#444}
+
+/* FORM */
+#buyPage,#slipPage{display:none;max-width:520px;margin:40px auto;background:#fff;padding:25px;border-radius:22px}
+label{margin-top:12px;display:block;font-weight:600}
+input,textarea,select{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:1px solid #ccc}
+
+/* SLIP */
+.slip{border:2px dashed #764ba2;padding:15px;border-radius:15px}
+</style>
+</head>
+
+<body>
+
+<!-- SLIDER -->
+<div class="slider">
+  <div class="slides">
+    <div class="slide active">
+      <img src="https://miro.medium.com/v2/resize:fit:720/format:webp/1*J_57HPCJakDB9X8e15aSAA.jpeg">
+      <div class="caption">
+        <h2>🔥 Trending Gadgets</h2>
+        <p>Best prices in Pakistan</p>
+      </div>
+    </div>
+    <div class="slide">
+      <img src="https://m.media-amazon.com/images/I/61DdSEzN0eL._AC_UF1000,1000_QL80_.jpg">
+      <div class="caption">
+        <h2>🎧 Wireless Headphones</h2>
+        <p>Crystal clear sound</p>
+      </div>
+    </div>
+    <div class="slide">
+      <img src="https://www.shopright.pk/images/product_gallery/1703588985_24.jpg">
+      <div class="caption">
+        <h2>⌚ Smart Watches</h2>
+        <p>Fitness & style</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h1>🔥 MK-Shope</h1>
+
+<div id="store"></div>
+
+<!-- PRODUCT PAGE -->
+<div id="productPage">
+  <button class="back" onclick="goHome()">⬅ Back</button>
+  <h2 id="pName"></h2>
+
+  <div class="gallery">
+    <img id="mainImg">
+    <div class="thumbs">
+      <img><img><img><img>
+    </div>
+  </div>
+
+  <p id="pDesc"></p>
+  <p id="pPrice"></p>
+  <p id="pDelivery"></p>
+  <b id="pTotal"></b>
+
+  <button onclick="buyNow()">Order Now</button>
+</div>
+
+<!-- ORDER -->
+<div id="buyPage">
+<h2>Order Form</h2>
+<p><b>Product:</b> <span id="bProduct"></span></p>
+<p><b>Total:</b> Rs <span id="bPrice"></span></p>
+
+<form onsubmit="confirmOrder(event)">
+<label>Name</label>
+<input id="userName" required>
+<label>Phone</label>
+<input id="userPhone" required>
+<label>Address</label>
+<textarea id="userAddress" required></textarea>
+<label>Payment</label>
+<select id="userPayment" required>
+<option value="">Select</option>
+<option>JazzCash</option>
+<option>EasyPaisa</option>
+<option>Bank Transfer</option>
+</select>
+<button>Confirm</button>
+</form>
+</div>
+
+<!-- SLIP -->
+<div id="slipPage">
+<div class="slip" id="slip">
+<h3>ORDER SLIP</h3>
+<p><b>ID:</b> <span id="sId"></span></p>
+<p><b>Name:</b> <span id="sName"></span></p>
+<p><b>Phone:</b> <span id="sPhone"></span></p>
+<p><b>Address:</b> <span id="sAddress"></span></p>
+<p><b>Product:</b> <span id="sProduct"></span></p>
+<p><b>Total:</b> Rs <span id="sTotal"></span></p>
+<p><b>Payment:</b> <span id="sPayment"></span></p>
+</div>
+<button onclick="downloadSlip()">Download Slip</button>
+<button class="back" onclick="location.reload()">Home</button>
+</div>
+
+<script>
+// SLIDER
+let slideIndex=0;
+const slides=document.querySelectorAll(".slide");
+setInterval(()=>{
+  slides[slideIndex].classList.remove("active");
+  slideIndex=(slideIndex+1)%slides.length;
+  slides[slideIndex].classList.add("active");
+},3000);
+
+// PRODUCTS (HD images mapped by index)
+const products=[
+  ["Smart Watch",3500,300,"Fitness smart watch",
+   [
+    "https://m.media-amazon.com/images/I/51aj0bpHWmL._SL500_.jpg",
+    "https://m.media-amazon.com/images/I/61DdSEzN0eL._AC_UF1000,1000_QL80_.jpg",
+    "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=1200&q=80"
+   ]
+  ],
+  ["Wireless Headphones",4500,400,"Noise cancelling headphones",
+   [
+    "https://m.media-amazon.com/images/I/61DdSEzN0eL._AC_UF1000,1000_QL80_.jpg",
+    "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=1200&q=80",
+    "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=1200&q=80"
+   ]
+  ],
+  ["Bluetooth Speaker",3200,300,"Deep bass speaker",
+   [
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkzm330_QXVLpQJnT6jKW3ixSYYI9Vka9t6Q&s",
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXnGMfLyiCp2gS8GSumwSFiLJvj_9KPflDPQ&s",
+    "https://sc04.alicdn.com/kf/Hda6da856d0024983956a2f29fc0c2c78X.jpg",
+    "https://m.media-amazon.com/images/I/51h31riL02L._AC_.jpg"
+   ]
+  ]
+];
+
+const store=document.getElementById("store");
+products.forEach((p,i)=>{
+  store.innerHTML+=`
+  <div class="card" onclick="openProduct(${i})">
+    <img src="${p[4][0]}">
+    <h3>${p[0]}</h3>
+    <p class="price">Rs ${p[1]}</p>
+  </div>`;
+});
+
+let current;
+
+function openProduct(i){
+  current=products[i];
+  store.style.display="none";
+  productPage.style.display="block";
+
+  pName.innerText=current[0];
+  pDesc.innerText=current[3];
+  pPrice.innerText="Price: Rs "+current[1];
+  pDelivery.innerText="Delivery: Rs "+current[2];
+  pTotal.innerText="Total: Rs "+(current[1]+current[2]);
+
+  const imgs=document.querySelectorAll(".thumbs img");
+  imgs.forEach((img,idx)=>{
+    img.src=current[4][idx];
+    img.onclick=()=>mainImg.src=img.src;
+  });
+  mainImg.src=current[4][0];
+}
+
+function goHome(){
+  productPage.style.display="none";
+  store.style.display="grid";
+}
+function buyNow(){
+  productPage.style.display="none";
+  buyPage.style.display="block";
+  bProduct.innerText=current[0];
+  bPrice.innerText=current[1]+current[2];
+}
+function confirmOrder(e){
+  e.preventDefault();
+  buyPage.style.display="none";
+  slipPage.style.display="block";
+
+  sId.innerText="ORD"+Date.now();
+  sName.innerText=userName.value;
+  sPhone.innerText=userPhone.value;
+  sAddress.innerText=userAddress.value;
+  sProduct.innerText=current[0];
+  sTotal.innerText=current[1]+current[2];
+  sPayment.innerText=userPayment.value;
+
+  const msg=
+`New Order Received
+Product: ${current[0]}
+Total: Rs ${current[1]+current[2]}
+Name: ${userName.value}
+Phone: ${userPhone.value}
+Address: ${userAddress.value}`;
+
+  const whatsappNumber="923277152774";
+  window.open("https://wa.me/"+whatsappNumber+"?text="+encodeURIComponent(msg),"_blank");
+}
+
+function downloadSlip(){
+  const w=window.open("","","width=400,height=600");
+  w.document.write(slip.innerHTML);
+  w.print();
+}
+</script>
+
+</body>
+</html>
+
+
+
